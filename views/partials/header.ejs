@@ -1,0 +1,26 @@
+<header class="encabezadopagina">
+    <a class="empresa" href="/">
+        <img src="/img/salas_estudio.jpg" alt="" width="200" height="200">
+        <span>Reserva Salas ESTUDIO</span>
+    </a>
+    <nav aria-label="Navegación principal">
+
+        <a href="/">Inicio</a>
+        <a href="/reservas">Reservas</a>
+
+        <% if (usuario) { %>
+            <a href="/reservas/nueva">Agregar Reserva</a>
+        <% } %>
+
+        <% if (usuario) { %>
+            <span>Sesión: <%= usuario.email %></span>
+            <form action="/auth/salir" method="post">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit">Cerrar sesión</button>
+            </form>
+            <% } else { %>
+                <a href="/auth/registro">Crear cuenta</a>
+                <a href="/auth/login">Iniciar sesión</a>
+                <% } %>
+    </nav>
+</header>
