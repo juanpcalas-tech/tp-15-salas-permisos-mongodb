@@ -14,12 +14,18 @@ function crearRouterReservasApi(controlador) {
   router.post("/", exigirSesion, validarDatosReserva, controlador.crearApi);
   router.delete("/:id", exigirSesion, controlador.eliminarApi);
   router.put(
-    "/:id", exigirSesion,
+    "/:id",
+    exigirSesion,
     validarDatosReserva,
     validarReemplazoReserva,
     controlador.reemplazarApi,
   );
-  router.patch("/:id", exigirSesion, validarActualizacionReserva, controlador.actualizarApi);
+  router.patch(
+    "/:id",
+    exigirSesion,
+    validarActualizacionReserva,
+    controlador.actualizarApi,
+  );
   return router;
 }
 module.exports = { crearRouterReservasApi };

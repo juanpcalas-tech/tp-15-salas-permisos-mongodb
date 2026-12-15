@@ -15,10 +15,27 @@ function crearRouterReservas(controladorReservas) {
   router.post("/:id/editar", exigirSesion, controladorReservas.guardarEdicion);
   router.get("/:id", controladorReservas.mostrarDetalle);
 
-  router.post("/", exigirSesion, validarDatosReserva, controladorReservas.crear);
-  router.get("/:id/disponibilidad", exigirSesion, controladorReservas.mostrarCambioParcial);
-  router.post("/:id/disponibilidad", exigirSesion, controladorReservas.guardarCambioParcial);
-  router.get("/:id/eliminar", exigirSesion, controladorReservas.mostrarEliminacion);
+  router.post(
+    "/",
+    exigirSesion,
+    validarDatosReserva,
+    controladorReservas.crear,
+  );
+  router.get(
+    "/:id/disponibilidad",
+    exigirSesion,
+    controladorReservas.mostrarCambioParcial,
+  );
+  router.post(
+    "/:id/disponibilidad",
+    exigirSesion,
+    controladorReservas.guardarCambioParcial,
+  );
+  router.get(
+    "/:id/eliminar",
+    exigirSesion,
+    controladorReservas.mostrarEliminacion,
+  );
   router.post("/:id/eliminar", exigirSesion, controladorReservas.eliminarWeb);
   return router;
 }

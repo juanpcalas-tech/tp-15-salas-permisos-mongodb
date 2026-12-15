@@ -6,7 +6,7 @@ const reservasSchema = new mongoose.Schema(
       ref: "Usuario",
       required: true,
       immutable: true,
-    },  
+    },
     estudiante: { type: String, required: true, trim: true },
     email: { type: String, required: true, trim: true },
     sala: {

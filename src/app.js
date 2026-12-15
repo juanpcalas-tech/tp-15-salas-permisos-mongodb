@@ -23,7 +23,7 @@ function crearApp({ servicioReservas, formatoRegistro }) {
   app.set("view engine", "ejs");
   app.set("views", path.join(__dirname, "..", "views"));
   app.set("layout", "layouts/main");
-    app.use(
+  app.use(
     helmet({
       contentSecurityPolicy: {
         directives: {
@@ -34,7 +34,7 @@ function crearApp({ servicioReservas, formatoRegistro }) {
       strictTransportSecurity: process.env.NODE_ENV === "production",
     }),
   );
-  
+
   app.use(morgan(formatoRegistro));
   app.use(crearIdentificadorSolicitud());
   app.use(medirDuracion);

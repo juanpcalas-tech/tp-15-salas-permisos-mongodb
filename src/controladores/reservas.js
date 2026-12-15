@@ -1,143 +1,143 @@
-const { URLSearchParams } = require('node:url')
-const { leerCriterios } = require('../servicios/reservas-criterios')
+const { URLSearchParams } = require("node:url");
+const { leerCriterios } = require("../servicios/reservas-criterios");
 
-function crearControladorReservas (servicio) {
-  async function mostrarAutor (req, res) {
+function crearControladorReservas(servicio) {
+  async function mostrarAutor(req, res) {
     const autor = await servicio.obtenerAutor(
       req.params.id,
-      req.session.usuario.id
-    )
-    res.render('reservas/autor', { titulo: 'Cuenta creadora', autor })
+      req.session.usuario.id,
+    );
+    res.render("reservas/autor", { titulo: "Cuenta creadora", autor });
   }
-  async function autorApi (req, res) {
+  async function autorApi(req, res) {
     const autor = await servicio.obtenerAutor(
       req.params.id,
-      req.session.usuario.id
-    )
-    res.json({ autor })
+      req.session.usuario.id,
+    );
+    res.json({ autor });
   }
 
-  async function listar (req, res) {
-    const criterios = leerCriterios(req.query)
-    const resultado = await servicio.buscar(criterios)
-    function enlacePagina (pagina) {
+  async function listar(req, res) {
+    const criterios = leerCriterios(req.query);
+    const resultado = await servicio.buscar(criterios);
+    function enlacePagina(pagina) {
       const parametros = new URLSearchParams({
         q: criterios.q,
         sala: criterios.sala,
         orden: criterios.orden,
         limite: String(criterios.limite),
-        pagina: String(pagina)
-      })
-      return `/reservas?${parametros.toString()}`
+        pagina: String(pagina),
+      });
+      return `/reservas?${parametros.toString()}`;
     }
-    res.render('reservas/lista', {
-      titulo: 'Reservas',
+    res.render("reservas/lista", {
+      titulo: "Reservas",
       reservas: resultado.datos,
       criterios,
       resultado,
-      enlacePagina
-    })
+      enlacePagina,
+    });
   }
-  async function consultarApi (req, res) {
-    const criterios = leerCriterios(req.query)
-    const resultado = await servicio.buscar(criterios)
-    res.json(resultado)
+  async function consultarApi(req, res) {
+    const criterios = leerCriterios(req.query);
+    const resultado = await servicio.buscar(criterios);
+    res.json(resultado);
   }
 
-  function mostrarFormulario (req, res) {
-    res.render('reservas/nueva', {
-      titulo: 'Nueva reserva',
+  function mostrarFormulario(req, res) {
+    res.render("reservas/nueva", {
+      titulo: "Nueva reserva",
       error: null,
-      valores: {}
-    })
+      valores: {},
+    });
   }
 
-  async function mostrarDetalle (req, res) {
-    const reserva = await servicio.obtenerPorId(req.params.id)
+  async function mostrarDetalle(req, res) {
+    const reserva = await servicio.obtenerPorId(req.params.id);
     if (!reserva) {
-      return res.status(404).render('no-encontrado', {
-        titulo: 'Reserva no encontrada',
-        mensaje: 'No existe una reserva con ese identificador.'
-      })
+      return res.status(404).render("no-encontrado", {
+        titulo: "Reserva no encontrada",
+        mensaje: "No existe una reserva con ese identificador.",
+      });
     }
-    res.render('reservas/detalle', { titulo: reserva.sala, reserva })
+    res.render("reservas/detalle", { titulo: reserva.sala, reserva });
   }
 
-  async function crear (req, res) {
-    await servicio.crear(req.reservaValidada, req.session.usuario.id)
-    res.redirect('/reservas')
+  async function crear(req, res) {
+    await servicio.crear(req.reservaValidada, req.session.usuario.id);
+    res.redirect("/reservas");
   }
 
-  async function estado (req, res) {
-    const cantidad = await servicio.contar()
+  async function estado(req, res) {
+    const cantidad = await servicio.contar();
     res.status(200).json({
-      servicio: 'Activo',
+      servicio: "Activo",
       reservas: cantidad,
-      idSolicitud: res.locals.idSolicitud
-    })
+      idSolicitud: res.locals.idSolicitud,
+    });
   }
 
-  async function mostrarEdicion (req, res) {
-    await servicio.comprobarPropiedad(req.params.id, req.session.usuario.id)
-    const reserva = await servicio.obtenerPorId(req.params.id)
+  async function mostrarEdicion(req, res) {
+    await servicio.comprobarPropiedad(req.params.id, req.session.usuario.id);
+    const reserva = await servicio.obtenerPorId(req.params.id);
     if (!reserva) {
-      return res.status(404).render('no-encontrado', {
-        titulo: 'Reserva no encontrada',
-        mensaje: 'No existe la Reserva que quiere editar.'
-      })
+      return res.status(404).render("no-encontrado", {
+        titulo: "Reserva no encontrada",
+        mensaje: "No existe la Reserva que quiere editar.",
+      });
     }
-    res.render('reservas/editar', {
-      titulo: 'Editar Reserva',
+    res.render("reservas/editar", {
+      titulo: "Editar Reserva",
       error: null,
       id: reserva.id,
-      valores: { ...reserva, estado: String(reserva.estado) }
-    })
+      valores: { ...reserva, estado: String(reserva.estado) },
+    });
   }
 
-  async function guardarEdicion (req, res) {
-    await servicio.comprobarPropiedad(req.params.id, req.session.usuario.id)
-    const reserva = await servicio.obtenerPorId(req.params.id)
+  async function guardarEdicion(req, res) {
+    await servicio.comprobarPropiedad(req.params.id, req.session.usuario.id);
+    const reserva = await servicio.obtenerPorId(req.params.id);
     if (!reserva) {
-      return res.status(404).render('no-encontrado', {
-        titulo: 'Reserva no encontrada',
-        mensaje: 'La Reserva ya no existe. No se guardaron cambios.'
-      })
+      return res.status(404).render("no-encontrado", {
+        titulo: "Reserva no encontrada",
+        mensaje: "La Reserva ya no existe. No se guardaron cambios.",
+      });
     }
-    const datos = req.body ?? {}
+    const datos = req.body ?? {};
     const valores = {
-      estudiante: typeof datos.estudiante === 'string' ? datos.estudiante : '',
-      email: typeof datos.email === 'string' ? datos.email : '',
-      fecha: typeof datos.fecha === 'string' ? datos.fecha : '',
-      sala: typeof datos.sala === 'string' ? datos.sala : '',
-      turno: typeof datos.turno === 'string' ? datos.turno : '',
-      personas: typeof datos.personas === 'string' ? datos.personas : '',
-      estado: typeof datos.estado === 'string' ? datos.estado : ''
-    }
+      estudiante: typeof datos.estudiante === "string" ? datos.estudiante : "",
+      email: typeof datos.email === "string" ? datos.email : "",
+      fecha: typeof datos.fecha === "string" ? datos.fecha : "",
+      sala: typeof datos.sala === "string" ? datos.sala : "",
+      turno: typeof datos.turno === "string" ? datos.turno : "",
+      personas: typeof datos.personas === "string" ? datos.personas : "",
+      estado: typeof datos.estado === "string" ? datos.estado : "",
+    };
     const permitidos = [
-      'estudiante',
-      'email',
-      'sala',
-      'fecha',
-      'turno',
-      'personas',
-      'estado'
-    ]
-    let hayCamposExtra = false
+      "estudiante",
+      "email",
+      "sala",
+      "fecha",
+      "turno",
+      "personas",
+      "estado",
+    ];
+    let hayCamposExtra = false;
     for (const campo of Object.keys(datos)) {
-      if (!permitidos.includes(campo)) hayCamposExtra = true
+      if (!permitidos.includes(campo)) hayCamposExtra = true;
     }
 
-    const salasDisponibles = ['Sala Norte', 'Sala Sur', 'Sala Multimedia']
-    const turnosDisponibles = ['Mañana', 'Tarde', 'Noche']
+    const salasDisponibles = ["Sala Norte", "Sala Sur", "Sala Multimedia"];
+    const turnosDisponibles = ["Mañana", "Tarde", "Noche"];
 
     const personas =
-      valores.personas.trim() === '' ? NaN : Number(valores.personas)
+      valores.personas.trim() === "" ? NaN : Number(valores.personas);
     const estadoValido =
-      valores.estado === 'pendiente' || valores.estado === 'confirmada'
+      valores.estado === "pendiente" || valores.estado === "confirmada";
     if (
       hayCamposExtra ||
       !valores.estudiante.trim() ||
-      !valores.email.includes('@') ||
+      !valores.email.includes("@") ||
       !valores.fecha.trim() ||
       !salasDisponibles.includes(valores.sala.trim()) ||
       !turnosDisponibles.includes(valores.turno.trim()) ||
@@ -146,15 +146,15 @@ function crearControladorReservas (servicio) {
       personas > 6 ||
       !estadoValido
     ) {
-      return res.status(400).render('reservas/editar', {
-        titulo: 'Editar Reserva',
+      return res.status(400).render("reservas/editar", {
+        titulo: "Editar Reserva",
         error:
-          'Completá los textos, Personas al menos 1, Estado, Sala y Turno.',
+          "Completá los textos, Personas al menos 1, Estado, Sala y Turno.",
         id: reserva.id,
-        valores
-      })
+        valores,
+      });
     }
-    res.locals.formularioEdicion = { id: reserva.id, valores }
+    res.locals.formularioEdicion = { id: reserva.id, valores };
     const reemplazo = {
       estudiante: valores.estudiante.trim(),
       email: valores.email.trim(),
@@ -162,205 +162,205 @@ function crearControladorReservas (servicio) {
       sala: valores.sala.trim(),
       turno: valores.turno.trim(),
       personas,
-      estado: valores.estado.trim()
-    }
+      estado: valores.estado.trim(),
+    };
     const actualizado = await servicio.reemplazar(
       reserva.id,
       reemplazo,
-      req.session.usuario.id
-    )
+      req.session.usuario.id,
+    );
     if (!actualizado) {
-      return res.status(404).render('no-encontrado', {
-        titulo: 'Reserva no encontrada',
-        mensaje: 'La reserva ya no existe. No se guardaron cambios.'
-      })
+      return res.status(404).render("no-encontrado", {
+        titulo: "Reserva no encontrada",
+        mensaje: "La reserva ya no existe. No se guardaron cambios.",
+      });
     }
-    res.redirect(303, `/reservas/${actualizado.id}`)
+    res.redirect(303, `/reservas/${actualizado.id}`);
   }
 
-  async function mostrarCambioParcial (req, res) {
-    await servicio.comprobarPropiedad(req.params.id, req.session.usuario.id)
-    const reserva = await servicio.obtenerPorId(req.params.id)
+  async function mostrarCambioParcial(req, res) {
+    await servicio.comprobarPropiedad(req.params.id, req.session.usuario.id);
+    const reserva = await servicio.obtenerPorId(req.params.id);
     if (!reserva) {
-      return res.status(404).render('no-encontrado', {
-        titulo: 'Recurso no encontrado',
-        mensaje: 'No existe el registro solicitado. No se guardaron cambios.'
-      })
+      return res.status(404).render("no-encontrado", {
+        titulo: "Recurso no encontrado",
+        mensaje: "No existe el registro solicitado. No se guardaron cambios.",
+      });
     }
-    res.render('reservas/disponibilidad', {
-      titulo: 'Cambiar Estado Reserva',
+    res.render("reservas/disponibilidad", {
+      titulo: "Cambiar Estado Reserva",
       error: null,
       id: reserva.id,
-      valores: { estado: reserva.estado }
-    })
+      valores: { estado: reserva.estado },
+    });
   }
 
-  async function guardarCambioParcial (req, res) {
-    await servicio.comprobarPropiedad(req.params.id, req.session.usuario.id)
-    const reserva = await servicio.obtenerPorId(req.params.id)
+  async function guardarCambioParcial(req, res) {
+    await servicio.comprobarPropiedad(req.params.id, req.session.usuario.id);
+    const reserva = await servicio.obtenerPorId(req.params.id);
     if (!reserva) {
-      return res.status(404).render('no-encontrado', {
-        titulo: 'Recurso no encontrado',
-        mensaje: 'No existe el registro solicitado. No se guardaron cambios.'
-      })
+      return res.status(404).render("no-encontrado", {
+        titulo: "Recurso no encontrado",
+        mensaje: "No existe el registro solicitado. No se guardaron cambios.",
+      });
     }
-    const datos = req.body ?? {}
+    const datos = req.body ?? {};
     const valores = {
-      estado: typeof datos.estado === 'string' ? datos.estado : ''
-    }
+      estado: typeof datos.estado === "string" ? datos.estado : "",
+    };
     const campoValido =
-      valores.estado === 'pendiente' || valores.estado === 'confirmada'
+      valores.estado === "pendiente" || valores.estado === "confirmada";
     if (Object.keys(datos).length !== 1 || !campoValido) {
-      return res.status(400).render('reservas/disponibilidad', {
-        titulo: 'Cambiar estado reserva',
-        error: 'Enviá únicamente estado con una de las opciones indicadas.',
+      return res.status(400).render("reservas/disponibilidad", {
+        titulo: "Cambiar estado reserva",
+        error: "Enviá únicamente estado con una de las opciones indicadas.",
         id: reserva.id,
-        valores
-      })
+        valores,
+      });
     }
-    res.locals.formularioParcial = { id: reserva.id, valores }
-    const cambios = { estado: valores.estado }
+    res.locals.formularioParcial = { id: reserva.id, valores };
+    const cambios = { estado: valores.estado };
     const actualizado = await servicio.actualizar(
       reserva.id,
       cambios,
-      req.session.usuario.id
-    )
+      req.session.usuario.id,
+    );
     if (!actualizado) {
-      return res.status(404).render('no-encontrado', {
-        titulo: 'Recurso no encontrado',
-        mensaje: 'No existe el registro solicitado. No se guardaron cambios.'
-      })
+      return res.status(404).render("no-encontrado", {
+        titulo: "Recurso no encontrado",
+        mensaje: "No existe el registro solicitado. No se guardaron cambios.",
+      });
     }
-    res.redirect(303, `/reservas/${actualizado.id}`)
+    res.redirect(303, `/reservas/${actualizado.id}`);
   }
 
-  async function mostrarEliminacion (req, res) {
-    await servicio.comprobarPropiedad(req.params.id, req.session.usuario.id)
-    const reserva = await servicio.obtenerPorId(req.params.id)
+  async function mostrarEliminacion(req, res) {
+    await servicio.comprobarPropiedad(req.params.id, req.session.usuario.id);
+    const reserva = await servicio.obtenerPorId(req.params.id);
     if (!reserva) {
-      return res.status(404).render('no-encontrado', {
-        titulo: 'Recurso no encontrado',
-        mensaje: 'No existe el registro solicitado. No se guardaron cambios.'
-      })
+      return res.status(404).render("no-encontrado", {
+        titulo: "Recurso no encontrado",
+        mensaje: "No existe el registro solicitado. No se guardaron cambios.",
+      });
     }
-    res.render('reservas/eliminar', {
-      titulo: 'Confirmar eliminación',
+    res.render("reservas/eliminar", {
+      titulo: "Confirmar eliminación",
       error: null,
-      reserva
-    })
+      reserva,
+    });
   }
 
-  async function eliminarWeb (req, res) {
-    await servicio.comprobarPropiedad(req.params.id, req.session.usuario.id)
-    const reserva = await servicio.obtenerPorId(req.params.id)
+  async function eliminarWeb(req, res) {
+    await servicio.comprobarPropiedad(req.params.id, req.session.usuario.id);
+    const reserva = await servicio.obtenerPorId(req.params.id);
     if (!reserva) {
-      return res.status(404).render('no-encontrado', {
-        titulo: 'Recurso no encontrado',
-        mensaje: 'No existe el registro solicitado. No se guardaron cambios.'
-      })
+      return res.status(404).render("no-encontrado", {
+        titulo: "Recurso no encontrado",
+        mensaje: "No existe el registro solicitado. No se guardaron cambios.",
+      });
     }
-    const datos = req.body ?? {}
-    if (Object.keys(datos).length !== 1 || datos.confirmar !== 'si') {
-      return res.status(400).render('reservas/eliminar', {
-        titulo: 'Confirmar eliminación',
-        error: 'La eliminación requiere confirmar desde este formulario.',
-        reserva
-      })
+    const datos = req.body ?? {};
+    if (Object.keys(datos).length !== 1 || datos.confirmar !== "si") {
+      return res.status(400).render("reservas/eliminar", {
+        titulo: "Confirmar eliminación",
+        error: "La eliminación requiere confirmar desde este formulario.",
+        reserva,
+      });
     }
     const eliminado = await servicio.eliminar(
       reserva.id,
-      req.session.usuario.id
-    )
+      req.session.usuario.id,
+    );
     if (!eliminado) {
-      return res.status(404).render('no-encontrado', {
-        titulo: 'Recurso no encontrado',
-        mensaje: 'No existe el registro solicitado. No se guardaron cambios.'
-      })
+      return res.status(404).render("no-encontrado", {
+        titulo: "Recurso no encontrado",
+        mensaje: "No existe el registro solicitado. No se guardaron cambios.",
+      });
     }
-    res.redirect(303, '/reservas')
+    res.redirect(303, "/reservas");
   }
 
-  async function listarApi (req, res) {
-    const permitidos = ['sala', 'orden']
+  async function listarApi(req, res) {
+    const permitidos = ["sala", "orden"];
     for (const campo of Object.keys(req.query)) {
       if (!permitidos.includes(campo)) {
-        return res.status(400).json({ error: 'Parámetro no permitido.' })
+        return res.status(400).json({ error: "Parámetro no permitido." });
       }
     }
-    const sala = req.query.sala
+    const sala = req.query.sala;
     if (sala !== undefined) {
-      if (typeof sala !== 'string' || sala.trim() === '') {
+      if (typeof sala !== "string" || sala.trim() === "") {
         return res
           .status(400)
-          .json({ error: 'El texto de sala debe tener contenido.' })
+          .json({ error: "El texto de sala debe tener contenido." });
       }
     }
 
-    let orden = 'estudiante'
+    let orden = "estudiante";
     if (req.query.orden !== undefined) {
-      orden = req.query.orden
+      orden = req.query.orden;
       if (
-        orden !== 'estudiante' &&
-        orden !== 'personas-asc' &&
-        orden !== 'personas-desc'
+        orden !== "estudiante" &&
+        orden !== "personas-asc" &&
+        orden !== "personas-desc"
       ) {
-        return res.status(400).json({ error: 'Orden no permitido.' })
+        return res.status(400).json({ error: "Orden no permitido." });
       }
     }
 
-    const resultado = await servicio.consultar(sala, orden)
-    res.json(resultado)
+    const resultado = await servicio.consultar(sala, orden);
+    res.json(resultado);
   }
 
-  async function obtenerApi (req, res) {
-    const reserva = await servicio.obtenerPorId(req.params.id)
+  async function obtenerApi(req, res) {
+    const reserva = await servicio.obtenerPorId(req.params.id);
     if (!reserva) {
-      return res.status(404).json({ error: 'Reserva no encontrada.' })
+      return res.status(404).json({ error: "Reserva no encontrada." });
     }
-    res.json(reserva)
+    res.json(reserva);
   }
 
-  async function crearApi (req, res) {
+  async function crearApi(req, res) {
     const reserva = await servicio.crear(
       req.reservaValidada,
-      req.session.usuario.id
-    )
-    res.location(`/api/reservas/${reserva.id}`).status(201).json(reserva)
+      req.session.usuario.id,
+    );
+    res.location(`/api/reservas/${reserva.id}`).status(201).json(reserva);
   }
 
-  async function eliminarApi (req, res) {
+  async function eliminarApi(req, res) {
     const eliminado = await servicio.eliminar(
       req.params.id,
-      req.session.usuario.id
-    )
+      req.session.usuario.id,
+    );
     if (!eliminado) {
-      return res.status(404).json({ error: 'Recurso no encontrado.' })
+      return res.status(404).json({ error: "Recurso no encontrado." });
     }
-    res.status(204).end()
+    res.status(204).end();
   }
 
-  async function reemplazarApi (req, res) {
+  async function reemplazarApi(req, res) {
     const reserva = await servicio.reemplazar(
       req.params.id,
       req.cambiosValidos,
-      req.session.usuario.id
-    )
+      req.session.usuario.id,
+    );
     if (!reserva) {
-      return res.status(404).json({ error: 'Recurso no encontrado.' })
+      return res.status(404).json({ error: "Recurso no encontrado." });
     }
-    res.json(reserva)
+    res.json(reserva);
   }
 
-  async function actualizarApi (req, res) {
+  async function actualizarApi(req, res) {
     const reserva = await servicio.actualizar(
       req.params.id,
       req.cambiosValidos,
-      req.session.usuario.id
-    )
+      req.session.usuario.id,
+    );
     if (!reserva) {
-      return res.status(404).json({ error: 'Recurso no encontrado.' })
+      return res.status(404).json({ error: "Recurso no encontrado." });
     }
-    res.json(reserva)
+    res.json(reserva);
   }
 
   return {
@@ -383,7 +383,7 @@ function crearControladorReservas (servicio) {
     crearApi,
     eliminarApi,
     reemplazarApi,
-    actualizarApi
-  }
+    actualizarApi,
+  };
 }
-module.exports = { crearControladorReservas }
+module.exports = { crearControladorReservas };

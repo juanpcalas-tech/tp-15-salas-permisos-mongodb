@@ -9,16 +9,24 @@ function mostrarRegistro(req, res) {
 async function registrar(req, res) {
   const usuario = await usuarios.registrar(req.body);
   if (esApi(req)) return res.status(201).json({ usuario });
-  res.status(201).render("auth/registrado", { titulo: "Cuenta creada", email: usuario.email });
+  res.status(201).render("auth/registrado", {
+    titulo: "Cuenta creada",
+    email: usuario.email,
+  });
 }
 function manejarErrorAuth(error, req, res, next) {
   if (!error.estadoAuth) return next(error);
-  if (esApi(req)) return res.status(error.estadoAuth).json({ error: error.message });
+  if (esApi(req))
+    return res.status(error.estadoAuth).json({ error: error.message });
   const email = typeof req.body?.email === "string" ? req.body.email : "";
   const esLogin = req.path === "/login";
-  res.status(error.estadoAuth).render(esLogin ? "auth/login" : "auth/registro", {
-    titulo: esLogin ? "Iniciar sesión" : "Crear cuenta", error: error.message, email,
-  });
+  res
+    .status(error.estadoAuth)
+    .render(esLogin ? "auth/login" : "auth/registro", {
+      titulo: esLogin ? "Iniciar sesión" : "Crear cuenta",
+      error: error.message,
+      email,
+    });
 }
 function mostrarLogin(req, res) {
   res.render("auth/login", { titulo: "Iniciar sesión", error: "", email: "" });
@@ -36,7 +44,8 @@ async function ingresar(req, res, next) {
   });
 }
 function verSesion(req, res) {
-  if (!req.session.usuario) return res.status(401).json({ error: "Iniciá sesión." });
+  if (!req.session.usuario)
+    return res.status(401).json({ error: "Iniciá sesión." });
   res.json({ usuario: req.session.usuario });
 }
 function salir(req, res, next) {
@@ -47,4 +56,12 @@ function salir(req, res, next) {
     res.redirect(303, "/auth/login");
   });
 }
-module.exports = { mostrarRegistro, registrar, mostrarLogin, ingresar, verSesion, salir,  manejarErrorAuth };
+module.exports = {
+  mostrarRegistro,
+  registrar,
+  mostrarLogin,
+  ingresar,
+  verSesion,
+  salir,
+  manejarErrorAuth,
+};
