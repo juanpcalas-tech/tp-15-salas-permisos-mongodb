@@ -23,6 +23,11 @@ function validarDatosReserva(req, res, next) {
   //const estadosDisponibles = ["pendiente","confirmada"];
 
   if (!email.includes("@")) {
+      if (req.baseUrl === "/api/reservas") {
+      return res.status(400).json({
+        error: "El correo electrónico debe contener el carácter '@'.",
+      });
+    }
     return res.status(400).render("reservas/nueva", {
       titulo: "Nueva Reserva",
       error: "El correo electrónico debe contener el carácter '@'.",

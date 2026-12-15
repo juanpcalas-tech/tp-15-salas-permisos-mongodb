@@ -211,7 +211,7 @@ function crearControladorReservas (servicio) {
     const campoValido =
       valores.estado === 'pendiente' || valores.estado === 'confirmada'
     if (Object.keys(datos).length !== 1 || !campoValido) {
-      return res.status(400).render('reservas/disponibilidad ', {
+      return res.status(400).render('reservas/disponibilidad', {
         titulo: 'Cambiar estado reserva',
         error: 'Enviá únicamente estado con una de las opciones indicadas.',
         id: reserva.id,

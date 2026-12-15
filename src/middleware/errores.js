@@ -36,7 +36,7 @@ function crearManejadorErrores ({ vistaFormulario, tituloFormulario }) {
       })
     }
     if (esValidacion && req.method === 'POST' && res.locals.formularioParcial) {
-      return res.status(400).render('reservas/disponibilidad ', {
+      return res.status(400).render('reservas/disponibilidad', {
         titulo: 'Cambiar estado reserva',
         error: mensaje,
         id: res.locals.formularioParcial.id,

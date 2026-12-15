@@ -112,7 +112,7 @@ function crearServicioReservasMongo () {
       personas: datos.personas,
       estado: datos.estado
     }
-    const documento = await Reserva.findOneAndReplace({ _id: id }, reemplazo, {
+    const documento = await Reserva.findOneAndReplace({ _id: id, propietario: usuarioId }, reemplazo, {
       runValidators: true,
       returnDocument: 'after',
       upsert: false
@@ -132,7 +132,8 @@ function crearServicioReservasMongo () {
       throw error
     }
     const documento = await Reserva.findOneAndUpdate(
-      { _id: id },
+      { _id: id,
+      propietario: usuarioId },
       { $set: cambios },
       { runValidators: true, returnDocument: 'after', upsert: false }
     )
