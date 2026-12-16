@@ -19,26 +19,26 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/juanpcalas-tech/tp-15-salas-permisos-mongodb.git"
+    "url": "git+https://github.com"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/juanpcalas-tech/tp-15-salas-permisos-mongodb/issues"
+    "url": "https://github.com"
   },
-  "homepage": "https://github.com/juanpcalas-tech/tp-15-salas-permisos-mongodb#readme",
+  "homepage": "https://github.com",
   "dependencies": {
     "bcryptjs": "3.0.3",
     "connect-mongo": "^6.0.0",
-    "mongoose": "^9.12.1",
     "ejs": "^6.0.1",
     "express": "^5.2.1",
     "express-ejs-layouts": "^2.5.1",
     "express-rate-limit": "8.7.5",
     "express-session": "1.18.2",
     "helmet": "8.3.0",
-        "morgan": "^1.12.1"
+    "mongoose": "^9.12.1",
+    "morgan": "^1.12.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

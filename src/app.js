@@ -51,8 +51,17 @@ function crearApp({ servicioReservas, formatoRegistro }) {
   app.get("/", (req, res) => {
     res.render("inicio", { titulo: "Reserva Salas" });
   });
+
+  /*
   app.use("/api/reservas", crearRouterReservasApi(controlador));
   app.use("/reservas", crearRouterReservas(controlador));
+*/
+  app.use(
+    "/api/reservas",
+    crearRouterReservasApi(controlador, servicioReservas),
+  );
+  app.use("/reservas", crearRouterReservas(controlador, servicioReservas));
+
   app.use((req, res) => {
     if (req.path.startsWith("/api/")) {
       return res.status(404).json({ error: "Ruta no encontrada." });

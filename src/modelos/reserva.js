@@ -1,10 +1,26 @@
 const mongoose = require("mongoose");
+
+function esFechaCalendarioValida(valor) {
+  if (typeof valor !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) {
+    return false;
+  }
+  const [anio, mes, dia] = valor.split("-").map(Number);
+  const fecha = new Date(Date.UTC(anio, mes - 1, dia));
+  return (
+    fecha.getUTCFullYear() === anio &&
+    fecha.getUTCMonth() === mes - 1 &&
+    fecha.getUTCDate() === dia
+  );
+}
+
 const reservasSchema = new mongoose.Schema(
   {
     propietario: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Usuario",
-      required: true,
+      required: function () {
+        return this.isNew;
+      },
       immutable: true,
     },
     estudiante: { type: String, required: true, trim: true },
@@ -14,7 +30,15 @@ const reservasSchema = new mongoose.Schema(
       required: true,
       enum: ["Sala Norte", "Sala Sur", "Sala Multimedia"],
     },
-    fecha: { type: String, required: true, trim: true },
+    fecha: {
+      type: String,
+      required: true,
+      trim: true,
+      validate: {
+        validator: esFechaCalendarioValida,
+        message: "La fecha debe tener formato AAAA-MM-DD y ser válida.",
+      },
+    },
     turno: { type: String, required: true, enum: ["Mañana", "Tarde", "Noche"] },
     personas: {
       type: Number,
@@ -32,4 +56,4 @@ const reservasSchema = new mongoose.Schema(
   { collection: "reservas" },
 );
 const Reserva = mongoose.model("Reserva", reservasSchema);
-module.exports = { Reserva };
+module.exports = { Reserva, esFechaCalendarioValida };
